@@ -1,0 +1,8 @@
+{
+  "name": "Remix: BubbleOS V0.2",
+  "description": "A universal, device-adaptive operating system shell featuring local apps and persistent state.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "prompt": ""
+}

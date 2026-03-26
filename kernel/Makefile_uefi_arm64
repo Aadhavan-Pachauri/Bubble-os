@@ -1,0 +1,62 @@
+# BubbleOS Kernel Makefile for ARM64 UEFI boot (AArch64)
+#
+# Builds a freestanding ELF64 kernel that is loaded by uefi/BOOTAA64.EFI.
+#
+# Requires LLVM toolchain (clang + ld.lld).
+
+LLVM_PREFIX ?= /opt/homebrew/opt/llvm
+LLD_PREFIX  ?= /opt/homebrew/opt/lld
+
+CC  = $(LLVM_PREFIX)/bin/clang
+CXX = $(LLVM_PREFIX)/bin/clang++
+LD  = $(LLD_PREFIX)/bin/ld.lld
+ifeq ("$(wildcard $(LD))","")
+LD = $(LLVM_PREFIX)/bin/ld.lld
+endif
+
+TARGET = aarch64-none-elf
+
+CXXFLAGS = --target=$(TARGET) -ffreestanding -fno-exceptions -fno-rtti -fno-builtin -nostdinc++ -nostdlibinc -O2 -Wall -Wextra -Iinclude
+LDFLAGS  = -T linker_uefi_arm64.ld -nostdlib
+
+SRC_DIR = src
+OBJ_DIR = obj_uefi_arm64
+BIN_DIR = bin
+
+CPP_SOURCES = \
+  $(SRC_DIR)/kernel.cpp \
+  $(SRC_DIR)/memory/manager.cpp \
+  $(SRC_DIR)/scheduler/scheduler.cpp \
+  $(SRC_DIR)/hal/hal.cpp \
+  $(SRC_DIR)/ui/compositor.cpp \
+  $(SRC_DIR)/ui/desktop.cpp \
+  $(SRC_DIR)/ui/window_manager.cpp \
+  $(SRC_DIR)/ui/taskbar.cpp \
+  $(SRC_DIR)/ui/dock.cpp \
+  $(SRC_DIR)/ui/cursor.cpp \
+  $(SRC_DIR)/ui/input_event.cpp \
+  $(SRC_DIR)/ui/app_factory.cpp \
+  $(SRC_DIR)/compatibility/runtime.cpp \
+  $(SRC_DIR)/drivers/console_fb.cpp \
+  $(SRC_DIR)/drivers/font8x8_basic.cpp \
+  $(SRC_DIR)/drivers/framebuffer.cpp \
+  $(SRC_DIR)/drivers/uart_pl011.cpp \
+  $(SRC_DIR)/drivers/input.cpp \
+  $(SRC_DIR)/ui_bundle/ui_bundle.cpp
+
+OBJECTS = $(patsubst $(SRC_DIR)/%.cpp,$(OBJ_DIR)/%.o,$(CPP_SOURCES))
+
+KERNEL_ELF = $(BIN_DIR)/kernel.elf
+
+all: $(KERNEL_ELF)
+
+$(KERNEL_ELF): $(OBJECTS)
+	mkdir -p $(BIN_DIR)
+	$(LD) $(LDFLAGS) -o $@ $^
+
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
+	mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+clean:
+	rm -rf $(OBJ_DIR) $(BIN_DIR)/kernel.elf

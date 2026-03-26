@@ -1,0 +1,11 @@
+echo "node_modules/
+dist/
+obj_uefi_arm64/
+bin/
+build/
+*.elf
+*.img
+*.iso
+*.vmdk
+*.fd
+.DS_Store" > .gitignore
